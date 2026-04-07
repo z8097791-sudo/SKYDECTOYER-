@@ -1,0 +1,243 @@
+-- Skydectoyer Script | FULL RGB EDITION (Title, GUI, & Box)
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+if playerGui:FindFirstChild("SkydectoyerGUI") then
+    playerGui.SkydectoyerGUI:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SkydectoyerGUI"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+-- === LOGIC WARNA RGB (RAINBOW) ===
+local rgbObjects = {} -- Menyimpan object yang akan diberi efek RGB background/stroke
+local rgbTextObjects = {} -- Menyimpan object teks yang akan diberi efek RGB
+
+-- Fungsi untuk mengupdate warna RGB setiap frame
+RunService.RenderStepped:Connect(function()
+    local hue = tick() % 5 / 5 -- Mengatur kecepatan ganti warna (angka 5 = lambat)
+    local color = Color3.fromHSV(hue, 1, 1) -- Warna RGB murni
+
+    -- Update object biasa (Background/Stroke)
+    for _, obj in pairs(rgbObjects) do
+        if obj:IsA("UIStroke") then
+            obj.Color = color
+        elseif obj:IsA("GuiObject") then
+            obj.BackgroundColor3 = color
+        end
+    end
+
+    -- Update object teks
+    for _, txt in pairs(rgbTextObjects) do
+        txt.TextColor3 = color
+    end
+end)
+
+
+-- === GUI UTAMA ===
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 300, 0, 180)
+main.Position = UDim2.new(0.5, -150, 0.3, 0)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 20) -- Background gelap agar RGB kontras
+main.BorderSizePixel = 0
+main.Active = true
+main.Visible = true
+main.Parent = gui
+
+local cr = Instance.new("UICorner", main)
+cr.CornerRadius = UDim.new(0, 12)
+
+-- Border Utama RGB
+local stroke = Instance.new("UIStroke", main)
+stroke.Thickness = 3
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+table.insert(rgbObjects, stroke) -- Masukkan ke daftar RGB
+
+
+-- === JUDUL (RGB TEXT + BERGANTI NAMA) ===
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 45)
+title.BackgroundTransparency = 1
+title.Text = "Script By nizam"
+-- title.TextColor3 diatur oleh logic RGB
+title.TextSize = 17
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+table.insert(rgbTextObjects, title) -- Masukkan ke daftar RGB Text
+
+-- Logic Ganti Nama Otomatis (Loop)
+local titles = {
+    "Script By nizam",
+    "Sky dectoyer Power",
+    "Script Power By nizam_TxT!"
+}
+
+task.spawn(function()
+    local index = 1
+    while true do
+        task.wait(3) -- Ganti nama setiap 3 detik
+        index = index % #titles + 1
+        
+        -- Efek Fade Out teks
+        local tweenOut = TweenService:Create(title, TweenInfo.new(0.5), {TextTransparency = 1})
+        tweenOut:Play()
+        tweenOut.Completed:Wait()
+        
+        title.Text = titles[index]
+        
+        -- Efek Fade In teks
+        local tweenIn = TweenService:Create(title, TweenInfo.new(0.5), {TextTransparency = 0})
+        tweenIn:Play()
+    end
+end)
+
+
+-- === TOMBOL MINIMIZE & KOTAK RGB ===
+local miniBtn = Instance.new("TextButton")
+miniBtn.Size = UDim2.new(0, 30, 0, 30)
+miniBtn.Position = UDim2.new(1, -35, 0, 7)
+miniBtn.BackgroundTransparency = 1
+miniBtn.Text = "-"
+miniBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+miniBtn.TextSize = 25
+miniBtn.Font = Enum.Font.GothamBold
+miniBtn.Parent = main
+
+-- Floating Rotate Box (FULL RGB)
+local floatingBox = Instance.new("TextButton")
+floatingBox.Size = UDim2.new(0, 50, 0, 50)
+floatingBox.Position = UDim2.new(0.1, 0, 0.5, 0)
+-- floatingBox.BackgroundColor3 diatur oleh logic RGB
+floatingBox.Text = ""
+floatingBox.Visible = false
+floatingBox.Parent = gui
+table.insert(rgbObjects, floatingBox) -- Masukkan ke daftar RGB
+
+local fcr = Instance.new("UICorner", floatingBox)
+fcr.CornerRadius = UDim.new(0, 8)
+
+local fStroke = Instance.new("UIStroke", floatingBox)
+fStroke.Thickness = 3
+fStroke.Color = Color3.fromRGB(0, 0, 0) -- Outline kotak hitam agar warna RGB di dalam mencolok
+
+-- Perputaran Kotak
+RunService.RenderStepped:Connect(function(dt)
+    if floatingBox.Visible then
+        floatingBox.Rotation = floatingBox.Rotation + (150 * dt)
+    end
+end)
+
+miniBtn.MouseButton1Click:Connect(function()
+    main.Visible = false
+    floatingBox.Visible = true
+end)
+
+floatingBox.MouseButton1Click:Connect(function()
+    floatingBox.Visible = false
+    main.Visible = true
+end)
+
+
+-- === TOMBOL KONTROL (BORDER RGB) ===
+-- Tombol DESTROY
+local destroyBtn = Instance.new("TextButton")
+destroyBtn.Size = UDim2.new(0, 260, 0, 50)
+destroyBtn.Position = UDim2.new(0.5, -130, 0, 55)
+destroyBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30) -- Background tombol gelap
+destroyBtn.Text = "START DESTROY"
+destroyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+destroyBtn.TextSize = 16
+destroyBtn.Font = Enum.Font.GothamBold
+destroyBtn.Parent = main
+Instance.new("UICorner", destroyBtn).CornerRadius = UDim.new(0, 8)
+
+-- Border Tombol Destroy RGB
+local dStroke = Instance.new("UIStroke", destroyBtn)
+dStroke.Thickness = 2
+table.insert(rgbObjects, dStroke) -- Masukkan ke daftar RGB
+
+-- Tombol STOP
+local stopBtn = Instance.new("TextButton")
+stopBtn.Size = UDim2.new(0, 260, 0, 50)
+stopBtn.Position = UDim2.new(0.5, -130, 0, 115)
+stopBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15) -- Lebih gelap
+stopBtn.Text = "STOP"
+stopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+stopBtn.TextSize = 16
+stopBtn.Font = Enum.Font.GothamBold
+stopBtn.Parent = main
+Instance.new("UICorner", stopBtn).CornerRadius = UDim.new(0, 8)
+
+-- Border Tombol Stop RGB
+local sStroke = Instance.new("UIStroke", stopBtn)
+sStroke.Thickness = 2
+table.insert(rgbObjects, sStroke) -- Masukkan ke daftar RGB
+
+
+-- === SKYDECTOYER CORE LOGIC ===
+local humanoid
+local animationAsset
+local ANIMATION_ID = "rbxassetid://70883871260184"
+
+local function loadCharacter()
+    local char = player.Character or player.CharacterAdded:Wait()
+    humanoid = char:WaitForChild("Humanoid")
+    animationAsset = Instance.new("Animation")
+    animationAsset.AnimationId = ANIMATION_ID
+end
+loadCharacter()
+player.CharacterAdded:Connect(loadCharacter)
+
+local heartbeatConnection = nil
+
+destroyBtn.MouseButton1Click:Connect(function()
+    if heartbeatConnection then return end
+    if not humanoid then return end
+    heartbeatConnection = RunService.Heartbeat:Connect(function()
+        local animator = humanoid:FindFirstChildOfClass("Animator") or humanoid
+        local t = animator:LoadAnimation(animationAsset)
+        t:Play()
+    end)
+    destroyBtn.Text = "DESTROYING..."
+end)
+
+stopBtn.MouseButton1Click:Connect(function()
+    if heartbeatConnection then
+        heartbeatConnection:Disconnect()
+        heartbeatConnection = nil
+    end
+    if humanoid then
+        local animator = humanoid:FindFirstChildOfClass("Animator") or humanoid
+        for _, track in pairs(animator:GetPlayingAnimationTracks()) do
+            if track.Animation.AnimationId == ANIMATION_ID then track:Stop() end
+        end
+    end
+    destroyBtn.Text = "START DESTROY"
+end)
+
+
+-- === DRAGGABLE LOGIC (HANYA BISA DI DRAG PADA JUDUL) ===
+local dragging, dragInput, dragStart, startPos
+local function update(input)
+    local delta = input.Position - dragStart
+    main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement) then update(input) end
+end)
